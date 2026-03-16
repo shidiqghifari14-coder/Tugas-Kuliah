@@ -1,0 +1,230 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+#define RESET   "\033[0m"
+#define BOLD    "\033[1m"
+#define CYAN    "\033[36m"
+#define GREEN   "\033[32m"
+#define YELLOW  "\033[33m"
+#define RED     "\033[31m"
+#define MAGENTA "\033[35m"
+#define GRAY    "\033[90m"
+
+struct Mahasiswa {
+    string nama;
+    string nim;
+    string topik;
+    string dosen;
+    int urutan;
+};
+
+struct Node {
+    Mahasiswa data;
+    Node* next;
+};
+
+Node* front = NULL;
+Node* rear  = NULL;
+Node* top   = NULL;
+int nomor   = 1;
+
+void clearScreen() {
+    cout << "\033[2J\033[1;1H";
+}
+
+void printLine() {
+    cout << GRAY << "  ------------------------------------------------" << RESET << "\n";
+}
+
+void printHeader() {
+    clearScreen();
+    cout << "\n";
+    cout << CYAN << BOLD << "  ===  Sistem Antrean Konsultasi Tugas Akhir  ===" << RESET << "\n";
+    printLine();
+
+    int queueCount = 0;
+    Node* tmp = front;
+    while (tmp) { queueCount++; tmp = tmp->next; }
+
+    cout << GRAY << "  Antrean: " << RESET << BOLD << queueCount << RESET;
+    cout << GRAY << "   Selesai: " << RESET << BOLD << (nomor - 1 - queueCount) << RESET;
+    cout << GRAY << "   Total: " << RESET << BOLD << (nomor - 1) << RESET << "\n";
+    printLine();
+    cout << "\n";
+}
+
+void waitEnter() {
+    cout << "\n" << GRAY << "  Tekan Enter untuk kembali..." << RESET;
+    cin.ignore();
+    cin.get();
+}
+
+void tambahAntrean() {
+    printHeader();
+    cout << GREEN << BOLD << "  Tambah Mahasiswa\n" << RESET;
+    printLine();
+    cout << "\n";
+
+    cin.ignore();
+
+    Node* baru = new Node;
+
+    cout << "  Nama Mahasiswa   : "; getline(cin, baru->data.nama);
+    cout << "  NIM              : "; getline(cin, baru->data.nim);
+    cout << "  Topik TA         : "; getline(cin, baru->data.topik);
+    cout << "  Dosen Pembimbing : "; getline(cin, baru->data.dosen);
+
+    baru->data.urutan = nomor++;
+    baru->next = NULL;
+
+    if (front == NULL) {
+        front = rear = baru;
+    } else {
+        rear->next = baru;
+        rear = baru;
+    }
+
+    cout << "\n" << GREEN << "  Mahasiswa berhasil ditambahkan ke antrean." << RESET << "\n";
+    waitEnter();
+}
+
+void prosesKonsultasi() {
+    printHeader();
+    cout << RED << BOLD << "  Proses Konsultasi\n" << RESET;
+    printLine();
+
+    if (front == NULL) {
+        cout << "\n" << YELLOW << "  Antrean kosong.\n" << RESET;
+        waitEnter();
+        return;
+    }
+
+    Node* temp = front;
+    front = front->next;
+    if (front == NULL) rear = NULL;
+
+    Node* riwayat  = new Node;
+    riwayat->data  = temp->data;
+    riwayat->next  = top;
+    top = riwayat;
+
+    cout << "\n";
+    cout << "  Nama  : " << BOLD << temp->data.nama << RESET << "\n";
+    cout << "  NIM   : " << temp->data.nim << "\n";
+    cout << "  Topik : " << temp->data.topik << "\n";
+    cout << "  Dosen : " << temp->data.dosen << "\n";
+
+    delete temp;
+
+    cout << "\n" << GREEN << "  Konsultasi berhasil diproses." << RESET << "\n";
+    waitEnter();
+}
+
+void tampilAntrean() {
+    printHeader();
+    cout << CYAN << BOLD << "  Antrean Konsultasi\n" << RESET;
+    printLine();
+
+    if (front == NULL) {
+        cout << "\n" << YELLOW << "  Antrean kosong.\n" << RESET;
+        waitEnter();
+        return;
+    }
+
+    Node* temp = front;
+    while (temp != NULL) {
+        cout << "\n";
+        cout << GRAY << "  #" << temp->data.urutan << RESET << "\n";
+        cout << "  Nama  : " << BOLD << temp->data.nama << RESET << "\n";
+        cout << "  NIM   : " << temp->data.nim << "\n";
+        cout << "  Topik : " << temp->data.topik << "\n";
+        cout << "  Dosen : " << temp->data.dosen << "\n";
+        printLine();
+        temp = temp->next;
+    }
+
+    waitEnter();
+}
+
+void tampilRiwayat() {
+    printHeader();
+    cout << MAGENTA << BOLD << "  Riwayat Konsultasi\n" << RESET;
+    printLine();
+
+    if (top == NULL) {
+        cout << "\n" << YELLOW << "  Riwayat konsultasi kosong.\n" << RESET;
+        waitEnter();
+        return;
+    }
+
+    Node* temp = top;
+    while (temp != NULL) {
+        cout << "\n";
+        cout << GRAY << "  #" << temp->data.urutan << RESET << "\n";
+        cout << "  Nama  : " << BOLD << temp->data.nama << RESET << "\n";
+        cout << "  NIM   : " << temp->data.nim << "\n";
+        cout << "  Topik : " << temp->data.topik << "\n";
+        cout << "  Dosen : " << temp->data.dosen << "\n";
+        printLine();
+        temp = temp->next;
+    }
+
+    waitEnter();
+}
+
+void konsultasiTerakhir() {
+    printHeader();
+    cout << YELLOW << BOLD << "  Konsultasi Terakhir\n" << RESET;
+    printLine();
+
+    if (top == NULL) {
+        cout << "\n" << YELLOW << "  Belum ada konsultasi yang diproses.\n" << RESET;
+        waitEnter();
+        return;
+    }
+
+    cout << "\n";
+    cout << "  Nama  : " << BOLD << top->data.nama << RESET << "\n";
+    cout << "  NIM   : " << top->data.nim << "\n";
+    cout << "  Topik : " << top->data.topik << "\n";
+    cout << "  Dosen : " << top->data.dosen << "\n";
+    printLine();
+
+    waitEnter();
+}
+
+int main() {
+    int pilihan;
+
+    do {
+        printHeader();
+        cout << "  1. Tambah mahasiswa ke antrean\n";
+        cout << "  2. Proses konsultasi mahasiswa\n";
+        cout << "  3. Tampilkan antrean konsultasi\n";
+        cout << "  4. Tampilkan riwayat konsultasi\n";
+        cout << "  5. Tampilkan konsultasi terakhir\n";
+        cout << "  6. Keluar\n";
+        cout << "\n";
+        cout << "  Pilih menu : ";
+        cin >> pilihan;
+
+        if      (pilihan == 1) tambahAntrean();
+        else if (pilihan == 2) prosesKonsultasi();
+        else if (pilihan == 3) tampilAntrean();
+        else if (pilihan == 4) tampilRiwayat();
+        else if (pilihan == 5) konsultasiTerakhir();
+        else if (pilihan != 6) {
+            cout << "\n" << RED << "  Pilihan tidak valid.\n" << RESET;
+            cout << GRAY << "  Tekan Enter untuk kembali..." << RESET;
+            cin.ignore();
+            cin.get();
+        }
+
+    } while (pilihan != 6);
+
+    clearScreen();
+    cout << "\n" << CYAN << "  Program selesai. Sampai jumpa!\n\n" << RESET;
+
+    return 0;
+}
