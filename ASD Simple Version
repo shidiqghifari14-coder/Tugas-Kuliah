@@ -1,0 +1,173 @@
+#include <iostream>
+using namespace std;
+
+struct Mahasiswa {
+    string nama;
+    string nim;
+    string topik;
+    string dosen;
+    int urutan;
+};
+
+struct Node {
+    Mahasiswa data;
+    Node* next;
+};
+
+Node* front = NULL;
+Node* rear = NULL;
+Node* top = NULL;
+
+int nomor = 1;
+
+void tambahAntrean() {
+    Node* baru = new Node;
+
+    cout << "Nama Mahasiswa : ";
+    cin.ignore();
+    getline(cin, baru->data.nama);
+
+    cout << "NIM            : ";
+    getline(cin, baru->data.nim);
+
+    cout << "Topik TA       : ";
+    getline(cin, baru->data.topik);
+
+    cout << "Dosen Pembimbing : ";
+    getline(cin, baru->data.dosen);
+
+    baru->data.urutan = nomor++;
+    baru->next = NULL;
+
+    if(front == NULL){
+        front = rear = baru;
+    } else {
+        rear->next = baru;
+        rear = baru;
+    }
+
+    cout << "Mahasiswa berhasil ditambahkan ke antrean.\n";
+}
+
+void prosesKonsultasi() {
+
+    if(front == NULL){
+        cout << "Antrean kosong.\n";
+        return;
+    }
+
+    Node* temp = front;
+    front = front->next;
+
+    if(front == NULL){
+        rear = NULL;
+    }
+
+    Node* riwayat = new Node;
+    riwayat->data = temp->data;
+    riwayat->next = top;
+    top = riwayat;
+
+    cout << "Mahasiswa diproses konsultasi:\n";
+    cout << temp->data.nama << " (" << temp->data.nim << ")\n";
+
+    delete temp;
+}
+
+void tampilAntrean() {
+
+    if(front == NULL){
+        cout << "Antrean kosong.\n";
+        return;
+    }
+
+    Node* temp = front;
+
+    cout << "\n=== Antrean Konsultasi ===\n";
+
+    while(temp != NULL){
+        cout << "Urutan : " << temp->data.urutan << endl;
+        cout << "Nama   : " << temp->data.nama << endl;
+        cout << "NIM    : " << temp->data.nim << endl;
+        cout << "Topik  : " << temp->data.topik << endl;
+        cout << "Dosen  : " << temp->data.dosen << endl;
+        cout << "----------------------\n";
+
+        temp = temp->next;
+    }
+}
+
+void tampilRiwayat(){
+
+    if(top == NULL){
+        cout << "Riwayat konsultasi kosong.\n";
+        return;
+    }
+
+    Node* temp = top;
+
+    cout << "\n=== Riwayat Konsultasi ===\n";
+
+    while(temp != NULL){
+        cout << "Nama  : " << temp->data.nama << endl;
+        cout << "NIM   : " << temp->data.nim << endl;
+        cout << "Topik : " << temp->data.topik << endl;
+        cout << "Dosen : " << temp->data.dosen << endl;
+        cout << "----------------------\n";
+
+        temp = temp->next;
+    }
+}
+
+void konsultasiTerakhir(){
+
+    if(top == NULL){
+        cout << "Belum ada konsultasi yang diproses.\n";
+        return;
+    }
+
+    cout << "\n=== Konsultasi Terakhir ===\n";
+
+    cout << "Nama  : " << top->data.nama << endl;
+    cout << "NIM   : " << top->data.nim << endl;
+    cout << "Topik : " << top->data.topik << endl;
+    cout << "Dosen : " << top->data.dosen << endl;
+}
+
+int main(){
+
+    int pilihan;
+
+    do{
+
+        cout << "\n===== Sistem Antrean Konsultasi Tugas Akhir =====\n";
+        cout << "1. Tambah mahasiswa ke antrean\n";
+        cout << "2. Proses konsultasi mahasiswa\n";
+        cout << "3. Tampilkan antrean konsultasi\n";
+        cout << "4. Tampilkan riwayat konsultasi\n";
+        cout << "5. Tampilkan konsultasi terakhir\n";
+        cout << "6. Keluar\n";
+        cout << "Pilih menu : ";
+        cin >> pilihan;
+
+        if(pilihan == 1){
+            tambahAntrean();
+        }
+        else if(pilihan == 2){
+            prosesKonsultasi();
+        }
+        else if(pilihan == 3){
+            tampilAntrean();
+        }
+        else if(pilihan == 4){
+            tampilRiwayat();
+        }
+        else if(pilihan == 5){
+            konsultasiTerakhir();
+        }
+
+    } while(pilihan != 6);
+
+    cout << "Program selesai.\n";
+
+}
